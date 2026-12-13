@@ -8,10 +8,11 @@ on:
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
+# The build job only reads the repo. Publishing rights (pages, and the
+# OIDC token Pages uses to verify the deploy) are granted to the deploy
+# job alone, so a compromised build dependency can't publish anything.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -48,6 +49,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
